@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JuiceShop</title>
+    <link rel="stylesheet" href="OWASP_juice.css">
+</head>
+<body>
+    <h1>ハッキングっぽいことをしたいよ～</h1>
+    <h2>ジュースが飲みたいな～</h2>
+    <p>ある日すぎ君がジュース飲みたいな～って思ってたら</p>
+    <img src="neru1.JPG" alt="寝てる" width="500" height="400">
+    <p>突如手紙が届きました</p>
+    <img src="neru2.JPG" alt="寝てる２" width="500" height="400">
+    <p>中を見てみると、ジュースのお店のポスターがありました。名前はOWASP juice shopというそうです。</p>
+    <img src="poster.JPG" alt="ポスター" width="400" height="500">
+    <p>気になったすぎ君はサイトを調べてみました。色々なジュースをネット上で買えるようですね。</p>
+    <img src="home.png" alt="ホーム" width="500" height="400">
+    <p>リンゴジュースが好きなすぎ君はリンゴジュースを見てみました。そこにはレビューが書いてあります。<br>おや、レビューの中にadmin（管理者）と思われる人がいますね。自作自演でしょうか？けしからん。りんご道の風上にも置けない。</p>
+    <img src="apple.png" alt="りんごジュース" width="500" height="400">
+    <p>憤慨したすぎ君はおもむろにログイン画面を開き、さっきのadmin（管理者）のメアドと謎の記号を打ち、パスワードを適当に入れました。</p>
+    <img src="login.png" alt="ログイン" width="500" height="400">
+    <p>すると、管理者のアカウントでログインすることができました。</p>
+    <p>なんやかんやして管理者用のページに行き、良いレビューを消してしまいました。すぎ君は満足したようです</p>
+     <img src="adminpage.png" alt="管理者ページ" width="500" height="400">
+    <h2>すぎ君はなぜ管理者アカウントにログインできた？</h2>
+    <p>なんですぎ君は管理者アカウントにパスワードも知らないのに入れたのでしょうか？</p>
+    <p>カギとなるのは、ログインするときにメールアドレスの後ろに付けてた「'--」という記号です。</p>
+    <p>さっきのログイン画面の入力欄の内部は実はこのような文字列でできています。</p>
+    <pre><code>SELECT * FROM Users WHERE email = 'admin@juice-sh.op' AND password = 'pass'</code></pre>
+    <p>メールアドレスとパスワードが対応していたらログインできるよ。という意味です。</p>
+    <p>しかしここに「'--」という記号を入れると</p> 
+    <pre><code>SELECT * FROM Users WHERE email = 'admin@juice-sh.op<span class="red">'--</span>' AND password = 'pass'</code> </pre>
+    <p>となります。SQLでは--の右側はコメントとして扱われて無視されます。</p>
+    <p>今回はパスワードの部分が無効化されるので、パスワードに何を打ってもログイン出来てしまったのです。</p>
+    <p>また、これを応用して、メールアドレスの部分にメールアドレスを入れずに「' or 1=1 --」という記号を入れると。</p>
+    <pre><code>SELECT * FROM Users WHERE email = '<span class="red">' or 1=1 --</span>' AND password = 'pass'</code></pre>
+    <p>となります。「or 1=1」の部分が常に成立するので、得られる結果の最初のユーザのアカウントにログインできます。</p>
+    <p>つまり、メールアドレスもパスワードも知らなくてもログイン出来ちゃうんです。こわいよ～</p>
+    <p>ログインをするときに記号は使えませんという表示をよく見ますよね。あれはSQLのコマンドを使えないようにしているからなんです。</p>
+    <p>また、記号を使えなくする以外にもプレースホルダという対策があります。入力をSQLの命令としてではなく、ただの値として扱う仕組みです。</p>
+    <h2>サイトに攻撃しちゃダメ！犯罪！</h2>
+    <p>ちなみに今紹介したことは<span class="red">実際にやっちゃダメです！</span>捕まっちゃうかも！</p>
+    <p>じゃあ俺さっきやったから捕まっちゃうじゃん。警察来ちゃったじゃん。さよなら…</p>
+    <!--警察に捕まる写真-->
+    <img src="Taiho.png" alt="逮捕" width="500" height="400">
+    <div class="pause"></div>
+    <!--脱獄する写真-->
+    <img src="Datsugoku.png" alt="脱獄" width="500" height="400">
+    <p>大丈夫だよーーーーー！！！！！いぇーい✌︎('ω')✌︎</p>
+    <p>実はさっきのジュース屋さんは本当にあるわけではないんです。</p>
+    <p>OWASP Juice Shopはわざとwebサイトに脆弱性を仕込んで攻撃されるために作られたサイトなのです。</p>
+    <p>自分のパソコンで動かして遊べるので、お題に沿った攻撃なら何をしてもOKなんです。</p>
+    <p>楽しいからやってみてね。</p>
+    <p><a href="https://owasp.org/www-project-juice-shop/">OWASP Juice Shop 公式ページ</a></p>
+    <h2>もう一つサイトの紹介</h2>
+    <p>さっきのOWASP Juise Shopを教えてくれたサイトがあるんですけど、それがこれ！</p>
+    <img src="tryhackme.png" alt="tryhackme" width="500" height="400">
+    <p>このサイトはハッキングっぽいことが出来るサイトです。</p>
+    <p>これも楽しいからやってみてね。</p>
+    <p><a href="https://tryhackme.com/">TryHackMe</a></p>
+    <h2>ジュース飲みたい</h2>
+    <p>そういえばジュース飲めてねえ！そうだ！この町をリンゴジュースで沈めてたくさん飲もう～やったね～</p>
+    <img src="appletown.png" alt="リンゴジュースに沈んだ町" width="500" height="400">
+
+    <a href="../../index.html">ホーム</a>
+</body>
+</html>
